@@ -27,6 +27,8 @@ err_exit() {
 }
 
 # Handle options
+unset ci devenv kill app_only run_perftests
+
 while getopts ":cdhkop" options; do
   case "${options}" in
     c)
@@ -58,9 +60,9 @@ shift $((OPTIND-1))
 echo "DOCKER VERSION: [`docker --version`]"
 
 docker_compose_command='docker compose -f docker-compose.yml '
-[ -z ${app_only} ] && docker_compose_command="${docker_compose_command} -f docker-compose.db.yml "
-[ ! -z ${devenv} ] && docker_compose_command="${docker_compose_command} -f docker-compose.dev.yml "
-[ ! -z ${ci} ] && docker_compose_command="${docker_compose_command} -f docker-compose.ci.yml "
+[ -z "${app_only}" ] && docker_compose_command="${docker_compose_command} -f docker-compose.db.yml "
+[ -n "${devenv}" ] && docker_compose_command="${docker_compose_command} -f docker-compose.dev.yml "
+[ -n "${ci}" ] && docker_compose_command="${docker_compose_command} -f docker-compose.ci.yml "
 
 # Default is to run the app, but must specify --service-ports
 # (by default docker compose run does not expose host ports)
